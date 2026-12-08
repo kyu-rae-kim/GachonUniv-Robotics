@@ -1,135 +1,38 @@
-# 0. 프로젝트 #2 개요
-`nav_to.xml` Behavior Tree를 수정하여 자율주행 중 Localization 실패 또는 장애물 등의 원인으로 경로 계획에 실패하는 상황이 발생했을 때, 상황에 적합한 최적의 Recovery 행동을 신속하게 수행할 수 있도록 설계한다.
+# 최종 프로젝트
+본 최종 프로젝트는 **로봇 자율주행: 고수준 판단 및 저수준 제어** 수업에서 학습한 내용을 종합하여 자율주행 시스템을 개발하고 그 결과를 발표하는 것을 목표로 한다. 앞서 수행한 두 개의 프로젝트를 종합하여 결과를 발표하고, Gazebo 시뮬레이션 환경에서 완성한 자율주행 파이프라인을 실제 로봇 하드웨어에 적용한다.
 
-테스트는 Gazebo의 custom_world 환경에서 진행한다. RViz2에서 Initial Pose를 의도적으로 잘못 설정하거나 Gazebo 시뮬레이션 환경에서 주행 경로에 장애물을 추가하여 자율주행 실패 상황을 재현한다. 이후 설계한 Behavior Tree가 상황에 따라 적절한 Recovery 동작을 수행하여 Localization을 재수행하고 경로를 재계획함으로써 자율주행을 정상적으로 재개할 수 있는지 테스트한다.
+Gazebo 시뮬레이션 환경에서 제공되던 다양한 데이터(TF, Odometry 등)가 실제 로봇에서는 어떤 센서 및 하드웨어 정보를 기반으로 계산되고 생성되어야 하는지 분석한다. 이를 바탕으로 실제 로봇의 구동 방식과 센서 구성을 고려하여 필요한 데이터의 계산 과정, ROS2 토픽 및 TF 구조를 직접 설계하고 구현한다. 나아가 각 데이터의 발행 주기와 노드 간 통신 구조를 설계하여 시뮬레이션에서 사용하던 자율주행 파이프라인이 실제 하드웨어에서도 정상적으로 동작하도록 구성한다.
 
-평가는 시연 영상에서 확인되는 복구 성능과 함께 Behavior Tree의 설계 완성도 및 예외 상황에 대한 대응 능력을 종합적으로 평가한다.
+최종적으로 시뮬레이션 환경에서 검증한 자율주행 기술을 실제 로봇에 연동함으로써, 고수준 자율주행 판단부터 저수준 모터 제어까지 이어지는 통합 자율주행 시스템을 완성한다.
+
+### 최종 프로젝트 구성 및 발표물
+1. 프로젝트 #1
+    - 저수준 장애물 회피 주행 알고리즘 설명
+    - 시연 영상
+2. `3_lidar` 패키지의 탈출 기재를 포함한 최종 장애물 회피 주행
+    - 알고리즘 설명 (FSM Diagram 이미지도 포함하여 State 및 Transition에 집중하여 설명)
+    - 코드 리뷰
+    - 해당 코드로 `custom_world.world` 맵핑 시연 영상
+3. `narrow_world.world` 월드에서 동서남북 모든 방 자율주행
+    - 시연 영상 (시간상 빨리감기 편집하여 영상 시연하는 것을 추천)
+    - Costmap 파라미터 튜닝 설명 (local과 global 파라미터 각각 어떻게 설정하였는지, 왜 다르게 설정하였는지 설명)
+    - MPPI 파라미터 튜닝 설명 (단독 critic의 cost 설명보단 여러 critic들의 조합이 어떤 영향을 끼치는지에 집중)
+4. Behavior Tree
+    - RViz2에서 Initial Pose를 의도적으로 잘못 설정하거나 Gazebo 시뮬레이션 환경에서 주행 경로에 장애물을 추가하여 자율주행 실패 상황을 재현
+    - Goal Pose를 설정하여 적절한 Recovery 동작을 통해 Localization을 재수행하고 경로를 재계획함으로써 자율주행을 정상적으로 재개할 수 있는지 테스트
+    - 시연 영상
+    - 수정한 Behavior Tree 스크린샷
+    - Behavior Tree 설명
+5. 로봇 하드웨어 자율주행
+    - Gazebo 시뮬레이션 대신 실제 로봇 하드웨어를 사용하여 주변 환경을 맵핑
+    - 작성된 지도에서 자율주행 실행
+    - 시연 영상
+    - ROS2-MCU 파이프라인 설명 (LiDAR, Encoder, TF, Odometry, Localization 등에 집중하여 설명)
+    - `main.cpp` 코드 리뷰 (특히 각 RTOS Task에 집중하여 설명)
+
 
 ### 결과물
-1. `nav_to.xml` 파일
-2. 시연 영상
-3. README.md
-    - 수정한 Behavior Tree 스크린샷
-    - Behavior Tree 해석
-    - 실행 방법
-    - 각 파일(특히 `.yaml`파일과 `.launch.py`파일) 세부 설명
-    - 그 외 필수 프로젝트 README 조건
-
-<br>
-
----
----
-
-<br>
-
-# 1. 패키지 생성
-### 패키지 이름: 11_bt
-
-<br>
-
----
-
-<br>
-
-# 2. 폴더 생성
-### 폴더는 `original`, `edit` 폴더로 총 2개
-
-- `original` 폴더에는 `/opt` 폴더에서 복사해온 원본. 수정하지 않고 원본 유지. (복구용 & 참고용)
-- `edit` 폴더에는 `/opt` 폴더에서 원본 파일들을 복사해 온 뒤 수정할 파일들.
-
-```text
-robot_navigation/
-└── colcon_ws/
-    └── src/
-        └── 11_bt/
-            └── behavior_trees/
-                ├── original/
-                └── edit/
-```
-
-```bash
-cd ~/robot_navigation/colcon_ws/src/11_bt
-mkdir -p behavior_trees/original behavior_trees/edit
-```
-
-<br>
-
----
-
-<br>
-
-# 3. Behavior Tree 파일 복사
-```bash
-cd ~/robot_navigation/colcon_ws/src/11_bt
-
-cp /opt/ros/jazzy/share/nav2_behavior_tree/nav2_tree_nodes.xml behavior_trees/original/
-cp /opt/ros/jazzy/share/nav2_bt_navigator/behavior_trees/navigate_to_pose_w_replanning_and_recovery.xml behavior_trees/original/
-cp /opt/ros/jazzy/share/nav2_bt_navigator/behavior_trees/navigate_through_poses_w_replanning_and_recovery.xml behavior_trees/original/
-
-cd behavior_trees/
-cp -r original/* edit/
-```
-
-<br>
-
----
-
-<br>
-
-# 4. `edit/` 폴더의 수정할 파일들 이름 변경
-
-```bash
-cd ~/robot_navigation/colcon_ws/src/11_bt/behavior_trees/edit/
-
-mv navigate_to_pose_w_replanning_and_recovery.xml nav_to.xml
-mv navigate_through_poses_w_replanning_and_recovery.xml nav_thru.xml
-```
-
-<br>
-
----
-
-<br>
-
-# 5. 수업가이드 42번
-- `10_costmap/config/`에서 `nav2_params.yaml` 파일을 `11_bt/config/` 폴더로 복사
-- `11_bt/config/nav2_params.yaml` 파일 열기
-- 54번째줄 밑에 2줄 추가 (수업가이드 42번)
-
-<br>
-
----
-
-<br>
-
-# 6. Groot2에서 Behavior Tree 수정 (오직 nav_to.xml만 수정)
-
-### Groot2 설정
-- 설정에서 Editor탭의 "Always omit ports in the XML, if the field in the editor is left empty" 항목 활성화
-
-### Behavior Tree 파일 열기
-- "Open File" -> `~/robot_navigation/colcon_ws/src/11_bt/behavior_trees/edit/nav2_tree_nodes.xml` 열기
-- (`nav2_tree_nodes.xml` 열어둔 상태로) "Open File" -> `~/robot_navigation/colcon_ws/src/11_bt/behavior_trees/edit/nav_to.xml` 열기
-- 화면 좌측 하단에 설정 아이콘 2칸 위 아이콘 클릭하여 Vertical/Horizontal 모드 취향껏 선택
-
-### Behavior Tree 수정
-- 화면 좌측에 Action/Condition/Control/Decorator 카테고리에서 원하는 항목 드래그하여 화면에 놓기
-- 연결할 부모 output 점에서 드래그하여 자식 input 점으로 연결
-
-### 완성된 파일 저장
-- 좌측 Project에 `nav_to` 우클릭
-- "Save"
-- 수정하며 실시간으로 xml 파일 보려면 `nav_to` 우클릭 후 "Show XML preview"
-
-<br>
-
----
-
-<br>
-
-# 7. 빌드 후 테스트
-```bash
-ros2 launch 9_navigation my_nav_world.launch.py
-rviz2
-ros2 launch 11_bt nav_bringup_bt.launch.py map:=$HOME/robot_navigation/colcon_ws/map/custom_world.yaml use_sim_time:=true autostart:=true
-```
+1. 최종 ROS2 패키지 (별도 패키지로 사용되는 모든 config, launch, models 폴더/파일들을 종합적으로 취합)
+2. MCU 코드 파일 (`main.cpp` 및 `CMakeLists.txt` 파일)
+3. 발표 자료 (`.pdf` 파일로 제출)
+4. 모든 시연 영상
