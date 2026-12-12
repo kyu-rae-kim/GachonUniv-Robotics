@@ -94,8 +94,11 @@ colcon_ws/
         ├── setup.cfg
         └── setup.py
 ```
-- *full_navigation.launch.py 런치 파일은 pcb_robot_state_publisher, nav_bringup, rviz2 -d 설정파일, odom_dynamic_tf 동시에 실행*
-- *`worlds/` 폴더는 `setup.py`에 포함시키지 않음 (오직 본인 보관용으로 제출)*
+- *`full_navigation.launch.py` 런치 파일을 사용하여 단일 명령어로 자율주행에 필요한 모든 준비 작업이 완료되어야 한다.*
+- *`full_navigation.launch.py` 런치 파일은 pcb_robot_state_publisher, nav_bringup, rviz2 -d PATH/TO/CONFIG.rviz, odom_dynamic_tf 등 전부 실행한다.*
+- *모든 명령어는 `get_package_share_directory()`와 같은 방식으로 본인 장비 외에도 재현이 가능해야 한다.*
+- *단, `.rviz` 파일, `nav_to.xml` 파일, `map.yaml` 파일은 `git clone` 이후 `cp` 명령어로 본인이 코드 내에서 지정한 위치에 이동될 수 있도록 실행 방법을 자세히 명시한다.*
+- *`worlds/` 폴더는 `setup.py`에 포함시키지 않는다 (오직 본인 보관용으로 업로드).*
 <br>
 
 ### 2. MCU 소스 코드
