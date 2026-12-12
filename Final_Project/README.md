@@ -5,7 +5,13 @@ Gazebo 시뮬레이션 환경에서 제공되던 다양한 데이터(TF, Odometr
 
 최종적으로 시뮬레이션 환경에서 검증한 자율주행 기술을 실제 로봇에 연동함으로써, 고수준 자율주행 판단부터 저수준 모터 제어까지 이어지는 통합 자율주행 시스템을 완성한다.
 
-### 최종 프로젝트 구성 및 발표물
+<br>
+
+---
+
+<br>
+
+## 최종 프로젝트 구성 및 발표물
 1. 프로젝트 #1
     - 저수준 장애물 회피 주행 알고리즘 설명
     - 시연 영상
@@ -30,9 +36,143 @@ Gazebo 시뮬레이션 환경에서 제공되던 다양한 데이터(TF, Odometr
     - ROS2-MCU 파이프라인 설명 (LiDAR, Encoder, TF, Odometry, Localization 등에 집중하여 설명)
     - `main.cpp` 코드 리뷰 (특히 각 RTOS Task에 집중하여 설명)
 
+<br>
 
-### 결과물
-1. 최종 ROS2 패키지 (별도 패키지로 사용되는 모든 config, launch, models 폴더/파일들을 종합적으로 취합)
-2. MCU 코드 파일 (`main.cpp` 및 `CMakeLists.txt` 파일)
-3. 발표 자료 (`.pdf` 파일로 제출)
-4. 모든 시연 영상
+---
+
+<br>
+
+## 제출물:
+```text
+FinalProject/
+│
+├── docs/
+│   ├── images/
+│   ├── videos/
+│   └── *.pdf
+│
+├── robot_navigation
+│   ├── colcon_ws/
+│   ├── firmware/
+│   └── scripts/
+│
+└── README.md
+```
+
+### 1. 최종 ROS2 패키지 (별도 패키지로 사용되는 모든 폴더/파일들을 종합적으로 취합)
+```text
+colcon_ws/
+└── src/
+    └── final_project/
+        │
+        ├── config/
+        │   └── nav2_params.yaml
+        │
+        ├── final_project/
+        │   ├── __init__.py
+        │   └── odom_dynamic_tf.py
+        │
+        ├── launch/
+        │   ├── full_navigation.launch.py
+        │   ├── nav_bringup_final.launch.py
+        │   └── pcb_robot_state_publisher.launch.py
+        │
+        ├── resource/
+        │   └── final_project
+        │
+        ├── test/
+        │   └── ...
+        │
+        ├── urdf/
+        │   └── pcb_robot.urdf
+        │
+        ├── worlds/
+        │   ├── custom_world.world
+        │   └── narrow_world.world
+        │
+        ├── package.xml
+        ├── setup.cfg
+        └── setup.py
+```
+- *full_navigation.launch.py 런치 파일은 pcb_robot_state_publisher, nav_bringup, rviz2 -d 설정파일, odom_dynamic_tf 동시에 실행*
+- *`worlds/` 폴더는 `setup.py`에 포함시키지 않음 (오직 본인 보관용으로 제출)*
+<br>
+
+### 2. MCU 소스 코드
+```text
+firmware/
+└── esp32/
+    │
+    ├── main/
+    │   ├── CMakeLists.txt
+    │   ├── esp32_serial_transport.c
+    │   ├── esp32_serial_transport.h
+    │   ├── idf_component.yml
+    │   ├── Kconfig.projbuild
+    │   └── main.cpp
+    │
+    ├── CMakeLists.txt
+    ├── dependencies.lock
+    └── sdkconfig
+    
+```
+
+### 3. 스크립트 파일
+```text
+scripts/
+├── arduino-ide
+├── groot2
+└── idfsh
+```
+
+### 4. BT 파일
+```text
+colcon_ws/
+└── behavior_trees/
+    └── nav_to.xml
+```
+
+### 5. 지도 파일
+```text
+colcon_ws/
+└── map/
+    ├── custom_map.pgm
+    ├── custom_map.yaml
+    ├── final_map.pgm
+    ├── final_map.yaml
+    ├── narrow_map.pgm
+    └── narrow_map.yaml
+```
+
+### 6. RViz 설정 파일
+```text
+colcon_ws/
+└── rviz/
+    └── final_config.rviz
+```
+
+### 7. 발표 자료
+- *.pdf
+<br>
+
+### 8. 시연 영상 (5개 + 필요하면 추가)
+- *.mp4
+<br>
+
+### 9. 이미지
+- 프로젝트 1 알고리즘
+- 프로젝트 2 BT
+- 기타
+<br>
+
+### 10. README.md
+- 실행 방법
+- 필수 의존성
+- 이론적 배경
+- 알고리즘 이미지 및 설명 & 시연 영상 (프로젝트 1)
+- BT 이미지 및 설명 & 시연 영상 (프로젝트 2)
+- 최종 프로젝트 개요
+- 최종 프로젝트 소스 코드 및 기타 파일 세부 설명
+- 최종 프로젝트 결과 설명
+- 최종 프로젝트 시연 영상
+- 기타 참고 사항
